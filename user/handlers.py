@@ -312,6 +312,7 @@ async def button_callbacks(update: Update, context):
     query = update.callback_query
     data = query.data
     user_id = update.effective_chat.id
+    user = get(table="users", user_id=user_id)
 
     await query.answer()
 
@@ -339,3 +340,37 @@ async def button_callbacks(update: Update, context):
             ))
         await log_deleter(type=["messages", "temp"], user_id=user_id, context=context)
         await log_adder(type="temp", msg_id=[msg.message_id], context=context)
+        
+    if data == "check":
+        member = await context.bot.get_chat_member(chat_id=NEWS_CHANNEL_ID, user_id=user_id)
+        if member.status not in ['member', 'administrator', 'creator']:
+            await query.answer("Siz hali kanallarimizga a'zo bo'lmadingiz", show_alert=True)
+        else:
+            if user_id != int(ADMIN_ID):
+                
+                if user and user.get("number"):
+                    upd(table="users", user_id=user_id, data={"stage": "start"})
+
+                    msg = await query.message.reply_text(
+                        text=start_mes.format(user.get("fname")),
+                        parse_mode=ParseMode.HTML,
+                        reply_markup=ReplyKeyboardMarkup(start_but, resize_keyboard=True)
+                    )
+
+                    await log_deleter(type=["temp"], user_id=user_id, context=context)
+                    await log_adder(type="messages", msg_id=[msg.message_id], context=context)
+                
+                else:
+                    insert(table="users", user_id=user_id, data={
+                            "name": update.effective_chat.full_name,
+                            "id": user_id,
+                            "stage": "get_name"
+                        })
+                    
+                    msg = await query.message.reply_text(
+                        text=get_full_name_mes,
+                        parse_mode=ParseMode.HTML,
+                    )
+
+                    await log_deleter(type=["temp", "messages"], user_id=user_id, context=context)
+                    await log_adder(type="temp", msg_id=[msg.message_id, query.message.message_id], context=context)
