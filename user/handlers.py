@@ -68,7 +68,7 @@ async def start(update: Update, context):
         return
 
     # USER
-    if user and user.get("number"):
+    if user and user.get("phone"):
         upd(table="users", user_id=user_id, data={"stage": "start"})
 
         msg = await update.message.reply_text(
@@ -348,7 +348,7 @@ async def button_callbacks(update: Update, context):
         else:
             if user_id != int(ADMIN_ID):
                 
-                if user and user.get("number"):
+                if user and user.get("phone"):
                     upd(table="users", user_id=user_id, data={"stage": "start"})
 
                     msg = await query.message.reply_text(
